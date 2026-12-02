@@ -29,24 +29,15 @@
         #servername {
             font-size: 3em;
             font-weight: bold;
-            margin: 0 0 20px 0;
+            margin: 0 0 12px 0;
             letter-spacing: 2px;
         }
 
-        .loadbar-container {
-            width: 60%;
-            max-width: 600px;
-            height: 12px;
-            background-color: #333333;
-            border-radius: 6px;
-            overflow: hidden;
-        }
-
-        #loadbar {
-            width: 0%;
-            height: 100%;
-            background-color: #ffffff;
-            transition: width 0.2s ease;
+        #mapname {
+            font-size: 1.4em;
+            color: #aaaaaa;
+            margin: 0;
+            letter-spacing: 1px;
         }
 
         #bottom {
@@ -74,10 +65,7 @@
 
     <div class="top">
         <h1 id="servername">GOMIGRAD.COM</h1>
-
-        <div class="loadbar-container">
-            <div id="loadbar"></div>
-        </div>
+        <p id="mapname">Загрузка карты...</p>
     </div>
 
     <div id="bottom">
@@ -86,24 +74,13 @@
     </div>
 
     <script>
-        let fileTotal = 0;
-        let fileNeeded = 0;
-
         const servernameEl = document.getElementById("servername");
-        const loadbarEl = document.getElementById("loadbar");
+        const mapnameEl = document.getElementById("mapname");
         const textstatusEl = document.getElementById("textstatus");
         const bottomEl = document.getElementById("bottom");
         const historyEl = document.getElementById("history");
 
         const historyLog = [];
-
-        function updateProgress() {
-            const progress = fileTotal > 0
-                ? Math.min(1, Math.max(0, (fileTotal - fileNeeded) / fileTotal))
-                : 0;
-
-            loadbarEl.style.width = (progress * 100) + "%";
-        }
 
         function addHistory(msg) {
             if (!msg) return;
@@ -128,32 +105,16 @@
             }
         }
 
-        window.GameDetails = function(servername) {
-            servernameEl.textContent = servername;
-        };
-
-        window.SetFilesTotal = function(total) {
-            fileTotal = total;
-            updateProgress();
-        };
-
-        window.SetFilesNeeded = function(needed) {
-            fileNeeded = needed;
-            updateProgress();
+        window.GameDetails = function(servername, serverurl, mapname) {
+            if (servername) servernameEl.textContent = servername;
+            if (mapname) mapnameEl.textContent = mapname;
         };
 
         window.DownloadingFile = function(filePath) {
-            fileNeeded = Math.max(0, fileNeeded - 1);
             textstatusEl.textContent = "Downloading " + filePath;
-            updateProgress();
         };
 
         window.SetStatusChanged = function(status) {
-            if (status === "Sending Client info...") {
-                fileNeeded = 0;
-                loadbarEl.style.width = "100%";
-            }
-
             addHistory(textstatusEl.textContent);
             textstatusEl.textContent = status;
         };
