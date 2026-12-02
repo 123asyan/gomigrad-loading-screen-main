@@ -7,14 +7,23 @@
         body {
             margin: 0;
             height: 100vh;
+            overflow: hidden;
             display: flex;
             flex-direction: column;
-            justify-content: center;
-            align-items: center;
             background-color: #121212;
             color: #ffffff;
             font-family: sans-serif;
             text-align: center;
+        }
+
+        .top {
+            height: 50%;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            padding-bottom: 16px;
+            box-sizing: border-box;
         }
 
         #servername {
@@ -29,9 +38,8 @@
             max-width: 600px;
             height: 12px;
             background-color: #333333;
-            border-radius: 0px;
+            border-radius: 6px;
             overflow: hidden;
-            margin-bottom: 16px;
         }
 
         #loadbar {
@@ -41,21 +49,41 @@
             transition: width 0.2s ease;
         }
 
+        #bottom {
+            height: 50%;
+            overflow: hidden;
+        }
+
         #textstatus {
             font-size: 20px;
-            margin: 0;
+            margin: 12px 0 16px 0;
+        }
+
+        #history {
+            width: 100%;
+        }
+
+        .log {
+            font-size: 16px;
+            margin: 6px 0;
+            color: #cccccc;
         }
     </style>
 </head>
 <body>
 
-    <h1 id="servername">GOMIGRAD.COM</h1>
+    <div class="top">
+        <h1 id="servername">GOMIGRAD.COM</h1>
 
-    <div class="loadbar-container">
-        <div id="loadbar"></div>
+        <div class="loadbar-container">
+            <div id="loadbar"></div>
+        </div>
     </div>
 
-    <p id="textstatus">Подключение...</p>
+    <div id="bottom">
+        <p id="textstatus">Подключение...</p>
+        <div id="history"></div>
+    </div>
 
     <script>
         let fileTotal = 0;
@@ -64,6 +92,10 @@
         const servernameEl = document.getElementById("servername");
         const loadbarEl = document.getElementById("loadbar");
         const textstatusEl = document.getElementById("textstatus");
+        const bottomEl = document.getElementById("bottom");
+        const historyEl = document.getElementById("history");
+
+        const historyLog = [];
 
         function updateProgress() {
             const progress = fileTotal > 0
@@ -71,6 +103,29 @@
                 : 0;
 
             loadbarEl.style.width = (progress * 100) + "%";
+        }
+
+        function addHistory(msg) {
+            if (!msg) return;
+
+            const item = document.createElement("p");
+            item.classList.add("log");
+            item.textContent = msg;
+
+            historyEl.prepend(item);
+            historyLog.unshift(item);
+
+            const lineHeight = item.offsetHeight + 6 || 26;
+            const max = Math.max(1, Math.floor((bottomEl.clientHeight - 100) / lineHeight));
+
+            while (historyLog.length > max) {
+                const oldest = historyLog.pop();
+                oldest.remove();
+            }
+
+            for (let i = 0; i < historyLog.length; i++) {
+                historyLog[i].style.opacity = 1 - (i + 1) / (max + 1);
+            }
         }
 
         window.GameDetails = function(servername) {
@@ -99,6 +154,7 @@
                 loadbarEl.style.width = "100%";
             }
 
+            addHistory(textstatusEl.textContent);
             textstatusEl.textContent = status;
         };
     </script>
