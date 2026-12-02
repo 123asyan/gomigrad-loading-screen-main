@@ -16,6 +16,50 @@
             text-align: center;
         }
 
+        #bg-slideshow {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .bg-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+        }
+
+        .bg-layer.active {
+            opacity: 1;
+        }
+
+        #bg-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            background: rgba(0, 0, 0, 0.55);
+            pointer-events: none;
+        }
+
+        .top, #bottom {
+            position: relative;
+            z-index: 2;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+        }
+
         .top {
             height: 50%;
             display: flex;
@@ -35,7 +79,7 @@
 
         #mapname {
             font-size: 1.4em;
-            color: #aaaaaa;
+            color: #cccccc;
             margin: 0;
             letter-spacing: 1px;
         }
@@ -62,6 +106,12 @@
     </style>
 </head>
 <body>
+
+    <div id="bg-slideshow">
+        <div class="bg-layer" id="bg-a"></div>
+        <div class="bg-layer" id="bg-b"></div>
+    </div>
+    <div id="bg-overlay"></div>
 
     <div class="top">
         <h1 id="servername">GOMIGRAD.COM</h1>
@@ -118,6 +168,94 @@
             addHistory(textstatusEl.textContent);
             textstatusEl.textContent = status;
         };
+
+        // --- imgs/ (1.png, 2.jpg, ...)
+        const SLIDE_INTERVAL = 7000;
+
+        const layers = [
+            document.getElementById("bg-a"),
+            document.getElementById("bg-b")
+        ];
+
+        let activeLayer = 0;
+        let queue = [];
+        let lastShown = null;
+
+        function probeImage(url) {
+            return new Promise(resolve => {
+                const img = new Image();
+                img.onload = () => resolve(url);
+                img.onerror = () => resolve(null);
+                img.src = url;
+            });
+        }
+
+        async function scanNumberedImages() {
+            const exts = ["png", "jpg", "jpeg", "webp", "gif"];
+            const found = [];
+
+            for (let i = 1; i <= 50; i++) {
+                const results = await Promise.all(
+                    exts.map(ext => probeImage(`imgs/${i}.${ext}`))
+                );
+                const matches = results.filter(Boolean);
+                if (matches.length > 0) {
+                    found.push(...matches);
+                } else {
+                    break;
+                }
+            }
+
+            return found;
+        }
+
+        function pickRandomNext(images) {
+            if (images.length === 1) return images[0];
+
+            if (queue.length === 0) {
+                queue = images.slice();
+                for (let i = queue.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [queue[i], queue[j]] = [queue[j], queue[i]];
+                }
+                if (queue[0] === lastShown) {
+                    queue.push(queue.shift());
+                }
+            }
+
+            lastShown = queue.shift();
+            return lastShown;
+        }
+
+        function showSlide(src) {
+            const img = new Image();
+            img.onload = () => {
+                const next = layers[1 - activeLayer];
+                const curr = layers[activeLayer];
+
+                next.style.backgroundImage = `url("${src}")`;
+                next.classList.add("active");
+                curr.classList.remove("active");
+
+                activeLayer = 1 - activeLayer;
+            };
+            img.src = src;
+        }
+
+        async function initSlideshow() {
+            const images = await scanNumberedImages();
+            if (images.length === 0) return;
+
+            showSlide(pickRandomNext(images));
+
+            if (images.length === 1) return;
+
+            setInterval(() => {
+                showSlide(pickRandomNext(images));
+            }, SLIDE_INTERVAL);
+        }
+
+        initSlideshow();
     </script>
 
 </body>
