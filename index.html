@@ -106,8 +106,8 @@
 </head>
 <body>
 
-    <audio id="bg-music" autoplay loop preload="auto">
-        <source src="music/old.mp4" type="audio/mp4">
+    <audio id="bg-music" loop>
+        <source src="music/old.mp4" type="audio/mpeg">
     </audio>
 
     <div id="bg-slideshow">
@@ -128,17 +128,35 @@
 
     <script>
         const bgMusic = document.getElementById("bg-music");
-        bgMusic.volume = 0.3;
+        const music_vol = 0.3;
 
         function startMusic() {
+            bgMusic.volume = music_vol;
             const promise = bgMusic.play();
             if (promise && typeof promise.catch === "function") {
                 promise.catch(() => {});
             }
         }
 
-        bgMusic.addEventListener("canplay", startMusic, { once: true });
-        startMusic();
+        const unlockMusic = () => {
+            if (bgMusic.paused) {
+                startMusic();
+            }
+        };
+
+        bgMusic.addEventListener("loadedmetadata", () => {
+            bgMusic.volume = music_vol;
+        });
+
+        bgMusic.addEventListener("play", () => {
+            bgMusic.volume = music_vol;
+            document.removeEventListener("click", unlockMusic);
+            document.removeEventListener("keydown", unlockMusic);
+        });
+
+        window.addEventListener("load", startMusic);
+        document.addEventListener("click", unlockMusic);
+        document.addEventListener("keydown", unlockMusic);
 
         const servernameEl = document.getElementById("servername");
         const mapnameEl = document.getElementById("mapname");
