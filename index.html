@@ -57,7 +57,6 @@
         .top, #bottom {
             position: relative;
             z-index: 2;
-            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
         }
 
         .top {
@@ -107,6 +106,8 @@
 </head>
 <body>
 
+    <audio id="bg-music" src="music/old.mp4" autoplay loop preload="auto"></audio>
+
     <div id="bg-slideshow">
         <div class="bg-layer" id="bg-a"></div>
         <div class="bg-layer" id="bg-b"></div>
@@ -124,6 +125,24 @@
     </div>
 
     <script>
+
+        const bgMusic = document.getElementById("bg-music");
+        bgMusic.volume = 0.3;
+
+        function startMusic() {
+            bgMusic.play().catch(() => {
+                const unlock = () => {
+                    bgMusic.play().catch(() => {});
+                    document.removeEventListener("click", unlock);
+                    document.removeEventListener("keydown", unlock);
+                };
+                document.addEventListener("click", unlock);
+                document.addEventListener("keydown", unlock);
+            });
+        }
+
+        startMusic();
+
         const servernameEl = document.getElementById("servername");
         const mapnameEl = document.getElementById("mapname");
         const textstatusEl = document.getElementById("textstatus");
