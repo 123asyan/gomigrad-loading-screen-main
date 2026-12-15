@@ -106,7 +106,9 @@
 </head>
 <body>
 
-    <audio id="bg-music" src="music/old.mp4" autoplay loop preload="auto"></audio>
+    <audio id="bg-music" autoplay loop preload="auto">
+        <source src="music/old.mp4" type="audio/mp4">
+    </audio>
 
     <div id="bg-slideshow">
         <div class="bg-layer" id="bg-a"></div>
@@ -125,22 +127,17 @@
     </div>
 
     <script>
-
         const bgMusic = document.getElementById("bg-music");
         bgMusic.volume = 0.3;
 
         function startMusic() {
-            bgMusic.play().catch(() => {
-                const unlock = () => {
-                    bgMusic.play().catch(() => {});
-                    document.removeEventListener("click", unlock);
-                    document.removeEventListener("keydown", unlock);
-                };
-                document.addEventListener("click", unlock);
-                document.addEventListener("keydown", unlock);
-            });
+            const promise = bgMusic.play();
+            if (promise && typeof promise.catch === "function") {
+                promise.catch(() => {});
+            }
         }
 
+        bgMusic.addEventListener("canplay", startMusic, { once: true });
         startMusic();
 
         const servernameEl = document.getElementById("servername");
