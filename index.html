@@ -99,15 +99,28 @@
             bottom: 0;
             left: 0;
             width: 100%;
-            height: 115px;
+            height: 180px;
             z-index: 3;
-            filter: drop-shadow(0 -4px 14px rgba(170, 220, 255, 0.28));
+            pointer-events: none;
+            filter: drop-shadow(0 -4px 14px rgba(170, 220, 255, 0.25));
         }
 
-        #snow-drifts svg {
+        .snow-drift {
+            position: absolute;
+            bottom: 0;
+            width: 25vw;
+            min-width: 220px;
+            max-width: 460px;
+            height: auto;
             display: block;
-            width: 100%;
-            height: 100%;
+        }
+
+        .snow-drift.left {
+            left: 0;
+        }
+
+        .snow-drift.right {
+            right: 0;
         }
 
         #socials {
@@ -248,33 +261,55 @@
     </div>
     <div id="bg-overlay"></div>
 
-    <!-- Элементы эффекта snow -->
+    <!-- Эффект: snow -->
     <div id="snow-vignette" class="snow-only"></div>
     <canvas id="snow-canvas" class="snow-only"></canvas>
     <div id="snow-icicles" class="snow-only"></div>
     <div id="snow-drifts" class="snow-only">
-        <svg viewBox="0 0 1440 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Левый сугроб -->
+        <svg class="snow-drift left" viewBox="0 0 460 160" xmlns="http://www.w3.org/2000/svg">
             <defs>
-                <linearGradient id="drift-back" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#b9d6ef" stop-opacity="0.55" />
-                    <stop offset="100%" stop-color="#7fa4c7" stop-opacity="0.7" />
+                <linearGradient id="drift-back-l" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#b9d6ef" stop-opacity="0.5" />
+                    <stop offset="100%" stop-color="#7fa4c7" stop-opacity="0.68" />
                 </linearGradient>
-                <linearGradient id="drift-mid" x1="0" y1="0" x2="0" y2="1">
+                <linearGradient id="drift-mid-l" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stop-color="#e3f1fc" stop-opacity="0.82" />
                     <stop offset="100%" stop-color="#b4d0e8" stop-opacity="0.92" />
                 </linearGradient>
-                <linearGradient id="drift-front" x1="0" y1="0" x2="0" y2="1">
+                <linearGradient id="drift-front-l" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96" />
-                    <stop offset="60%" stop-color="#eaf4fd" stop-opacity="0.98" />
+                    <stop offset="65%" stop-color="#eaf4fd" stop-opacity="0.98" />
                     <stop offset="100%" stop-color="#cfe3f5" stop-opacity="1" />
                 </linearGradient>
             </defs>
-            <!-- Дальний слой сугробов -->
-            <path fill="url(#drift-back)" d="M0,78 C160,36 310,92 490,62 C670,32 820,86 1020,52 C1210,20 1330,72 1440,56 L1440,120 L0,120 Z" />
-            <!-- Средний слой сугробов -->
-            <path fill="url(#drift-mid)" d="M0,92 C140,68 270,42 440,74 C610,106 790,54 980,78 C1170,102 1310,48 1440,72 L1440,120 L0,120 Z" />
-            <!-- Ближний слой сугробов -->
-            <path fill="url(#drift-front)" d="M0,102 C180,76 340,112 560,86 C760,62 920,108 1140,84 C1280,68 1370,92 1440,86 L1440,120 L0,120 Z" />
+            <path fill="url(#drift-back-l)" d="M0,56 C50,44 105,82 155,90 C205,98 220,92 250,102 C295,117 345,156 410,160 L0,160 Z" />
+            <path fill="url(#drift-mid-l)" d="M0,78 C60,68 100,94 145,108 C195,124 265,156 345,160 L0,160 Z" />
+            <path fill="url(#drift-front-l)" d="M0,106 C40,98 75,114 110,126 C150,140 200,158 255,160 L0,160 Z" />
+            <path fill="none" stroke="#ffffff" stroke-opacity="0.65" stroke-width="1.5" d="M0,106 C40,98 75,114 110,126 C150,140 200,158 255,160" />
+        </svg>
+
+        <!-- Правый сугроб -->
+        <svg class="snow-drift right" viewBox="0 0 460 160" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="drift-back-r" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#b9d6ef" stop-opacity="0.5" />
+                    <stop offset="100%" stop-color="#7fa4c7" stop-opacity="0.68" />
+                </linearGradient>
+                <linearGradient id="drift-mid-r" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#e3f1fc" stop-opacity="0.82" />
+                    <stop offset="100%" stop-color="#b4d0e8" stop-opacity="0.92" />
+                </linearGradient>
+                <linearGradient id="drift-front-r" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96" />
+                    <stop offset="65%" stop-color="#eaf4fd" stop-opacity="0.98" />
+                    <stop offset="100%" stop-color="#cfe3f5" stop-opacity="1" />
+                </linearGradient>
+            </defs>
+            <path fill="url(#drift-back-r)" d="M460,46 C405,36 355,72 310,84 C265,96 245,90 210,102 C160,119 115,156 50,160 L460,160 Z" />
+            <path fill="url(#drift-mid-r)" d="M460,74 C400,64 350,86 305,104 C255,124 195,156 115,160 L460,160 Z" />
+            <path fill="url(#drift-front-r)" d="M460,102 C415,92 380,114 340,128 C295,144 245,158 185,160 L460,160 Z" />
+            <path fill="none" stroke="#ffffff" stroke-opacity="0.65" stroke-width="1.5" d="M460,102 C415,92 380,114 340,128 C295,144 245,158 185,160" />
         </svg>
     </div>
 
